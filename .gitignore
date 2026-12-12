@@ -1,0 +1,4 @@
+# Local notes and tooling — never publish
+CONTENT_DRAFT.md
+.claude/
+.DS_Store

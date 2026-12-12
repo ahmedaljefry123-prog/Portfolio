@@ -3,304 +3,532 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ahmed Portfolio | Official</title>
-    
+    <title>أحمد الجفري | Ahmed Aljefry — Portfolio</title>
+    <meta name="description" content="أحمد الجفري — أخصائي تطوير وتسويق إلكتروني. تسويق رقمي، تجارة إلكترونية، وتطوير منصات ويب وتطبيقات.">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
     <style>
         :root {
             --primary: #00d2ff;
-            --secondary: #3a7bd5;
-            --bg: #050505; 
-            --glass: rgba(255, 255, 255, 0.03);
+            --bg: #050505;
+            --surface: rgba(255, 255, 255, 0.03);
             --border: rgba(255, 255, 255, 0.1);
-            --nav-text: #94a3b8;
+            --text: #ffffff;
+            --muted: #94a3b8;
+            --nav-bg: rgba(5, 5, 5, 0.8);
         }
-
         .light-mode {
             --bg: #f0f2f5;
-            --glass: rgba(0, 0, 0, 0.05);
+            --surface: rgba(255, 255, 255, 0.85);
             --border: rgba(0, 0, 0, 0.1);
-            --nav-text: #1a1a1a;
+            --text: #0f172a;
+            --muted: #475569;
+            --nav-bg: rgba(240, 242, 245, 0.85);
         }
 
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'Cairo', sans-serif;
             background-color: var(--bg);
-            color: white;
-            transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text);
+            transition: background-color 0.5s ease, color 0.5s ease;
             overflow-x: hidden;
-            scroll-behavior: smooth;
         }
+        .muted { color: var(--muted); }
+        .accent { color: var(--primary); }
 
-        /* إصلاح التجاوب للجوال مع الحفاظ على الهيكل */
-        @media (max-width: 768px) {
-            .hero-title { font-size: 2.5rem !important; text-align: center; }
-            .hero-text { text-align: center; }
-            .hero-sub { justify-content: center; text-align: center; }
-            .modern-profile-image { width: 280px !important; height: 280px !important; margin-top: 20px; }
-            .nav { padding: 15px 5% !important; }
-            .nav-links { display: none; } 
-            /* تم زيادة الـ padding هنا لحل مشكلة اختفاء النص خلف الـ Nav */
-            section.hero-section { padding-top: 140px !important; }
-            .flex-col-mobile { flex-direction: column !important; gap: 40px !important; }
-            .stats-container { justify-content: center; gap: 20px !important; }
+        canvas#canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; opacity: 0.4; }
+        .bg-glow { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 30%, rgba(0, 210, 255, 0.08), transparent 70%); }
+
+        /* Navigation */
+        .nav {
+            padding: 18px 8%; display: flex; justify-content: space-between; align-items: center;
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: var(--nav-bg); backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border);
         }
-
-        .bg-interactive {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle at 50% 50%, rgba(0, 210, 255, 0.08), transparent 80%);
-            z-index: -1;
-        }
-
-        canvas#canvas {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -2; opacity: 0.4;
-        }
-
-        .light-mode body { color: #1a1a1a; }
-        .light-mode .nav-links a, .light-mode .logo, .light-mode .glass-btn:not(:hover) { color: var(--nav-text) !important; }
-
-        .modern-profile-image {
-            width: 380px; height: 380px; border-radius: 50%;
-            box-shadow: 0 0 30px rgba(0, 210, 255, 0.15), 0 0 60px rgba(0, 210, 255, 0.1);
-            object-fit: cover; border: 2px solid rgba(0, 210, 255, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            opacity: 0; transform: scale(0.9) translateY(20px);
-        }
-
-        .modern-profile-image:hover {
-            transform: scale(1.02) translateY(5px);
-            box-shadow: 0 0 40px rgba(0, 210, 255, 0.25), 0 0 70px rgba(0, 210, 255, 0.15);
-        }
+        .nav-links a { color: var(--muted); transition: color 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
 
         .glass-btn {
-            background: var(--glass); border: 1px solid var(--border);
-            backdrop-filter: blur(15px); padding: 12px 25px; border-radius: 12px;
-            transition: 0.4s; display: flex; align-items: center; gap: 10px;
-            font-weight: 700; color: white;
+            background: var(--surface); border: 1px solid var(--border); color: var(--text);
+            backdrop-filter: blur(15px); padding: 11px 22px; border-radius: 12px;
+            transition: 0.35s; display: inline-flex; align-items: center; gap: 10px; font-weight: 700;
+        }
+        .glass-btn:hover { background: var(--primary); color: #000; transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0, 210, 255, 0.35); }
+        .cta-main { background: var(--primary); color: #000; border-color: transparent; padding: 14px 32px; border-radius: 50px; box-shadow: 0 15px 35px rgba(0, 210, 255, 0.25); }
+
+        /* Cards */
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 24px; transition: border-color 0.4s, transform 0.4s;
+        }
+        .card:hover { border-color: rgba(0, 210, 255, 0.5); }
+        .card-lift:hover { transform: translateY(-8px); }
+
+        /* Hero */
+        .hero-title { font-size: clamp(2.6rem, 6vw, 4.5rem); font-weight: 900; line-height: 1.15; }
+        #typewriter { color: var(--primary); border-inline-start: 3px solid var(--primary); padding-inline-start: 10px; margin-inline-start: 6px; min-height: 1.4em; display: inline-block; }
+        .profile-img {
+            width: 360px; height: 360px; border-radius: 50%; object-fit: cover;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.15), 0 0 60px rgba(0, 210, 255, 0.1);
+            border: 2px solid rgba(0, 210, 255, 0.1);
         }
 
-        .glass-btn:hover {
-            background: var(--primary); color: black !important;
-            transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 210, 255, 0.4);
+        .section { padding: 110px 10% 40px; }
+        .section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; }
+        .eyebrow { color: var(--primary); font-weight: 700; letter-spacing: 4px; font-size: 0.75rem; text-transform: uppercase; }
+
+        /* Status tags */
+        .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid; }
+        .tag-done { color: #34d399; border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.08); }
+        .tag-output { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.08); }
+        .tag-proposal { color: #a78bfa; border-color: rgba(167, 139, 250, 0.4); background: rgba(167, 139, 250, 0.08); }
+        .tag-personal { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08); }
+        .light-mode .tag-done { color: #047857; } .light-mode .tag-output { color: #b45309; }
+        .light-mode .tag-proposal { color: #6d28d9; } .light-mode .tag-personal { color: #0369a1; }
+
+        /* Timeline */
+        .timeline { position: relative; padding-inline-start: 34px; }
+        .timeline::before { content: ""; position: absolute; inset-inline-start: 8px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--primary), transparent); }
+        .tl-item { position: relative; margin-bottom: 36px; }
+        .tl-item::before { content: ""; position: absolute; inset-inline-start: -32px; top: 30px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 3px solid var(--primary); }
+        .work-group h4 { font-weight: 900; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .work-group li { position: relative; padding-inline-start: 18px; margin-bottom: 7px; color: var(--muted); line-height: 1.8; }
+        .work-group li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.8em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); opacity: 0.7; }
+        .work-group b { color: var(--text); }
+
+        /* Brand logos: PILOT guideline — white on dark, colour on light, min 26px, clear space, no effects */
+        .brand-strip { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+        .brand-logo { height: 34px; width: auto; padding: 4px 6px; }
+        .brand-logo.fusul { height: 44px; }
+        .logo-on-light { display: none; }
+        .light-mode .logo-on-dark { display: none; }
+        .light-mode .logo-on-light { display: block; }
+
+        /* Projects */
+        .shot { border-radius: 16px; border: 1px solid var(--border); overflow: hidden; background: #0b0b0b; }
+        .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.6s ease; }
+        .card:hover .shot img { transform: scale(1.03); }
+        .chip { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: rgba(0, 210, 255, 0.08); color: var(--primary); border: 1px solid rgba(0, 210, 255, 0.2); }
+
+        footer { border-top: 1px solid var(--border); padding: 40px 10%; text-align: center; }
+
+        .reveal { opacity: 0; transform: translateY(30px); }
+
+        @media (max-width: 768px) {
+            .nav { padding: 14px 5%; }
+            .nav-links { display: none; }
+            .hero { padding-top: 130px !important; text-align: center; }
+            .hero .hero-actions, .hero .stats, .hero .eyebrow-row { justify-content: center; }
+            .profile-img { width: 240px; height: 240px; }
+            .section { padding: 80px 6% 30px; }
+            .cv-label { display: none; }
         }
-
-        .cta-main {
-            background: var(--primary); color: black !important;
-            padding: 15px 35px; font-size: 1.1rem; border-radius: 50px;
-            box-shadow: 0 15px 35px rgba(0, 210, 255, 0.3);
-            opacity: 0; transform: translateY(20px);
-        }
-
-        .skill-card {
-            background: var(--glass); border: 1px solid var(--border);
-            padding: 30px; border-radius: 25px; transition: 0.5s;
-            opacity: 1; transform: translateY(0);
-        }
-
-        .skill-card:hover { border-color: var(--primary); transform: translateY(-10px); }
-
-        .nav {
-            padding: 20px 8%; display: flex; justify-content: space-between; align-items: center;
-            position: fixed; top: 0; width: 100%; z-index: 1000;
-            background: rgba(5, 5, 5, 0.8); backdrop-filter: blur(15px);
-            border-bottom: 1px solid var(--border); opacity: 0;
-        }
-
-        .hero-title { font-size: 4.5rem; font-weight: 900; line-height: 1.1; opacity: 0; transform: translateY(30px); }
-        .hero-sub { opacity: 0; transform: translateY(20px); }
-        #typewriter { color: var(--primary); border-left: 3px solid var(--primary); padding-left: 10px; margin-right: 5px; }
-
-        .section-padding { padding: 120px 10% 60px 10%; }
-
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 40px 10%;
-            text-align: center;
-            background: rgba(5, 5, 5, 0.5);
-            backdrop-filter: blur(10px);
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; }
+            canvas#canvas { display: none; }
         }
     </style>
 </head>
 <body>
 
     <canvas id="canvas"></canvas>
-    <div class="bg-interactive"></div>
+    <div class="bg-glow"></div>
 
+    <!-- ============ NAV ============ -->
     <nav class="nav">
-        <div class="logo font-black text-3xl tracking-tighter italic">PORTFOLIO<span class="text-sky-400">.</span></div>
-        <div class="nav-links hidden md:flex gap-8 font-bold text-sm uppercase tracking-widest text-gray-400">
-            <a href="#about" data-ar="عني" data-en="About">عني</a>
-            <a href="#works" data-ar="أعمالي" data-en="Portfolio">أعمالي</a>
-            <a href="#works" data-ar="المهارات" data-en="Skills">المهارات</a>
+        <a href="#top" class="font-black text-2xl tracking-tight">AHMED<span class="accent">.</span></a>
+        <div class="nav-links hidden md:flex gap-7 font-bold text-sm">
+            <a href="#about" data-en="About">عني</a>
+            <a href="#experience" data-en="Experience">الخبرة</a>
+            <a href="#projects" data-en="Projects">المشاريع</a>
+            <a href="#skills" data-en="Skills">المهارات</a>
+            <a href="#contact" data-en="Contact">تواصل</a>
         </div>
-        <div class="flex gap-4">
-            <a id="cv-download" href="cv-ar.pdf" download="Ahmed_Aljafri_CV.pdf" class="glass-btn text-xs">
-                <i class="fas fa-file-download"></i> <span data-ar="تحميل الـ CV" data-en="GET RESUME">تحميل الـ CV</span>
+        <div class="flex gap-3">
+            <a id="cv-download" href="cv-ar.pdf" download="Ahmed_Aljefry_CV.pdf" class="glass-btn text-xs">
+                <i class="fas fa-file-download"></i> <span class="cv-label" data-en="Resume">السيرة الذاتية</span>
             </a>
-            <button onclick="toggleLang()" class="glass-btn px-4"><i class="fas fa-globe"></i></button>
-            <button onclick="toggleTheme()" class="glass-btn px-4"><i id="theme-icon" class="fas fa-moon"></i></button>
+            <button onclick="toggleLang()" class="glass-btn px-4" aria-label="Language"><i class="fas fa-globe"></i></button>
+            <button onclick="toggleTheme()" class="glass-btn px-4" aria-label="Theme"><i id="theme-icon" class="fas fa-moon"></i></button>
         </div>
     </nav>
 
-    <section class="hero-section min-h-screen flex flex-col md:flex-row items-center justify-center px-[10%] gap-20 pt-32 flex-col-mobile">
-        <div class="hero-text flex-1">
-            <div class="hero-sub flex items-center gap-3 mb-6">
-                <span class="h-[2px] w-12 bg-sky-400"></span>
-                <span class="text-sky-400 font-bold tracking-[5px] text-xs uppercase" data-ar="خبير مطور أنظمة" data-en="Expert Systems Developer">خبير مطور أنظمة</span>
+    <!-- ============ HERO ============ -->
+    <section id="top" class="hero min-h-screen flex flex-col-reverse md:flex-row items-center justify-center px-[10%] gap-14 pt-32">
+        <div class="flex-1">
+            <div class="eyebrow-row flex items-center gap-3 mb-6 hero-in">
+                <span class="h-[2px] w-12" style="background:var(--primary)"></span>
+                <span class="eyebrow" data-en="E-Commerce &amp; Digital Marketing Specialist">أخصائي تطوير وتسويق إلكتروني</span>
             </div>
-            <h1 class="hero-title mb-6" data-ar="أنا أحمد الجفري" data-en="I'm Ahmed Al-Jafri">أنا <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-600">أحمد الجفري</span></h1>
-            
-            <div class="hero-sub text-2xl font-bold mb-8 flex items-center">
-                <span data-ar="أعمل كـ" data-en="I am a">أعمل كـ</span>
-                <span id="typewriter"></span>
+            <h1 class="hero-title mb-6 hero-in" data-en="I'm <span class='text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-600'>Ahmed Aljefry</span>">أنا <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-600">أحمد الجفري</span></h1>
+
+            <div class="text-xl md:text-2xl font-bold mb-7 hero-in">
+                <span data-en="I work as">أعمل كـ</span><span id="typewriter"></span>
             </div>
-            
-            <p class="hero-sub text-gray-400 text-lg leading-relaxed mb-10 max-w-2xl font-bold" 
-               data-ar="خبير في إدارة الحملات الإعلانية (Media Buying) ومطور أنظمة ويب متقدمة. أقدم حلولاً مستقلة لكل مجال، مع رؤية تقنية تضمن كفاءة التنفيذ." 
-               data-en="Expert in Media Buying and advanced web systems development. Providing independent solutions for each field with a technical vision that ensures efficient execution.">
-               خبير في إدارة الحملات الإعلانية (Media Buying) ومطور أنظمة ويب متقدمة. أقدم حلولاً مستقلة لكل مجال، مع رؤية تقنية تضمن كفاءة التنفيذ.
+
+            <p class="muted text-lg leading-relaxed mb-10 max-w-2xl font-semibold hero-in"
+               data-en="I work at FUSUL on the digital portfolio of the PILOT brand in Saudi Arabia, and I build complete web platforms and apps. I bring together marketing operations, ad campaigns, systems development and AI.">
+               أعمل في فصول على الملف الرقمي لعلامة PILOT في السعودية، وأبني منصات ويب وتطبيقات كاملة. أجمع بين تنظيم العمل التسويقي، وإدارة الحملات، وتطوير الأنظمة، والذكاء الاصطناعي.
             </p>
-            
-            <div class="flex flex-wrap gap-6 mb-12 justify-center md:justify-start">
-                <a href="https://wa.me/966571902873" class="cta-main glass-btn">
-                    <i class="fab fa-whatsapp"></i> <span data-ar="تواصل معي" data-en="Contact Me">تواصل معي</span>
+
+            <div class="hero-actions flex flex-wrap gap-4 mb-12 hero-in">
+                <a href="https://wa.me/966571902873" target="_blank" rel="noopener" class="glass-btn cta-main">
+                    <i class="fab fa-whatsapp"></i> <span data-en="Contact me">تواصل معي</span>
+                </a>
+                <a href="#projects" class="glass-btn">
+                    <i class="fas fa-layer-group"></i> <span data-en="View work">شاهد الأعمال</span>
                 </a>
             </div>
-            
-            <div class="hero-sub flex gap-10 border-t border-white/10 pt-10 stats-container flex-wrap">
-                <div><b class="text-4xl block font-black">+100K</b><span class="text-xs text-sky-400 font-bold uppercase tracking-widest" data-ar="الإيرادات (ريال)" data-en="Revenue (SAR)">الإيرادات (ريال)</span></div>
-                <div><b class="text-4xl block font-black">+1750</b><span class="text-xs text-sky-400 font-bold uppercase tracking-widest" data-ar="التحويلات" data-en="Conversions">التحويلات</span></div>
-                <div><b class="text-4xl block font-black">35%</b><span class="text-xs text-sky-400 font-bold uppercase tracking-widest" data-ar="نسبة النقر" data-en="CTR">نسبة النقر</span></div>
+
+            <div class="stats grid grid-cols-2 sm:grid-cols-4 gap-6 border-t pt-8 hero-in" style="border-color:var(--border)">
+                <div><b class="text-3xl block font-black">+110K</b><span class="text-xs accent font-bold" data-en="SAR in campaign sales">ريال مبيعات حملات</span></div>
+                <div><b class="text-3xl block font-black">107</b><span class="text-xs accent font-bold" data-en="SKUs organized">SKU نظّمتها</span></div>
+                <div><b class="text-3xl block font-black">27</b><span class="text-xs accent font-bold" data-en="Content pieces reviewed">مادة محتوى راجعتها</span></div>
+                <div><b class="text-3xl block font-black">34</b><span class="text-xs accent font-bold" data-en="Page company profile">صفحة بروفايل شركة</span></div>
             </div>
         </div>
-        <div class="flex-1 flex justify-center">
-            <img src="images/personal.jpg" alt="Ahmed Al-Jafri" class="modern-profile-image" id="personal-image">
+        <div class="flex-1 flex justify-center hero-in">
+            <img src="images/personal.jpg" alt="Ahmed Aljefry" class="profile-img" id="personal-image">
         </div>
     </section>
 
-    <section id="about" class="section-padding">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-            <div class="about-content">
-                <h2 class="text-5xl font-black italic mb-8" data-ar="من أنا؟" data-en="Who Am I?">من أنا؟</h2>
-                <p class="text-gray-400 leading-loose text-lg" data-ar="أنا متخصص في بناء الأنظمة الرقمية التي لا تعمل فقط، بل تبيع. أجمع بين خبرتي البرمجية في Node.js والذكاء الاصطناعي، وبين مهارتي في إدارة الحملات الإعلانية الضخمة، لأقدم حلولاً متكاملة تضمن أعلى عائد على الاستثمار." data-en="I specialize in building digital systems that don't just work, but sell. I combine my programming expertise in Node.js and AI with my skills in managing large-scale advertising campaigns to provide integrated solutions that guarantee the highest ROI.">
-                    أنا متخصص في بناء الأنظمة الرقمية التي لا تعمل فقط، بل تبيع. أجمع بين خبرتي البرمجية في Node.js والذكاء الاصطناعي، وبين مهارتي في إدارة الحملات الإعلانية الضخمة، لأقدم حلولاً متكاملة تضمن أعلى عائد على الاستثمار.
-                </p>
+    <!-- ============ ABOUT ============ -->
+    <section id="about" class="section">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 items-start">
+            <div class="lg:col-span-3 reveal">
+                <p class="eyebrow mb-3" data-en="About">عني</p>
+                <h2 class="section-title mb-8" data-en="From the sales floor to building platforms">من الميدان إلى بناء المنصات</h2>
+                <div class="muted text-lg leading-loose space-y-4">
+                    <p data-en="I'm from Jeddah. I started in field sales in 2020, which taught me how customers think.">من جدة. بديت في المبيعات الميدانية سنة 2020، ومنها تعلمت كيف يفكر العميل.</p>
+                    <p data-en="I then moved into digital advertising and generated over <b class='accent'>SAR 110,000</b> in sales for clients on TikTok and Google Ads.">بعدها دخلت الإعلانات الرقمية وحققت أكثر من <b class="accent">110 ألف ريال</b> مبيعات لعملاء على TikTok و Google Ads.</p>
+                    <p data-en="Since <b>23 August 2026</b> I have been an E-Commerce &amp; Digital Marketing Specialist at FUSUL, following the digital portfolio of the PILOT brand in Saudi Arabia.">من <b>23 أغسطس 2026</b> أعمل أخصائي تطوير وتسويق إلكتروني في فصول، وأتابع الملف الرقمي لعلامة PILOT في السعودية.</p>
+                    <p data-en="Alongside work, I build complete personal projects (mobile apps, ordering systems, platforms) with Next.js, React Native and real databases.">وبجانب العمل أبني مشاريع شخصية كاملة (تطبيقات جوال، أنظمة طلبات، منصات) بـ Next.js و React Native وقواعد بيانات حقيقية.</p>
+                </div>
             </div>
-            <div class="grid grid-cols-2 gap-4">
-                <div class="skill-card text-center p-6"><h4 class="text-sky-400 font-bold text-3xl mb-2">4</h4><p class="text-xs uppercase" data-ar="سنوات خبرة" data-en="Years Experience">سنوات خبرة</p></div>
-                <div class="skill-card text-center p-6"><h4 class="text-sky-400 font-bold text-3xl mb-2">4</h4><p class="text-xs uppercase" data-ar="مشاريع ناجحة" data-en="Successful Projects">مشاريع ناجحة</p></div>
+            <div class="lg:col-span-2 grid grid-cols-2 gap-4 reveal">
+                <div class="card p-6 text-center"><h4 class="accent font-black text-3xl mb-1">2020</h4><p class="text-xs muted font-bold" data-en="Started in sales">بداية المبيعات</p></div>
+                <div class="card p-6 text-center"><h4 class="accent font-black text-3xl mb-1">2026</h4><p class="text-xs muted font-bold" data-en="Joined FUSUL">الانضمام لفصول</p></div>
+                <div class="card p-6 text-center"><h4 class="accent font-black text-3xl mb-1">5</h4><p class="text-xs muted font-bold" data-en="Personal tech projects">مشاريع تقنية شخصية</p></div>
+                <div class="card p-6 text-center"><h4 class="accent font-black text-3xl mb-1">3</h4><p class="text-xs muted font-bold" data-en="Client ad campaigns">حملات إعلانية لعملاء</p></div>
             </div>
         </div>
     </section>
 
-    <section id="works" class="py-32 px-[10%]">
-        <div class="text-center mb-20 section-header">
-            <h2 class="text-5xl font-black italic mb-4" data-ar="أعمالي ومهاراتي" data-en="My Portfolio & Skills">أعمالي ومهاراتي</h2>
-            <p class="text-gray-500 font-bold" data-ar="اختر القسم الذي تريد استكشافه" data-en="Choose a category to explore">اختر القسم الذي تريد استكشافه</p>
+    <!-- ============ EXPERIENCE ============ -->
+    <section id="experience" class="section">
+        <div class="mb-10 reveal">
+            <p class="eyebrow mb-3" data-en="Experience">الخبرة</p>
+            <h2 class="section-title mb-6" data-en="Career timeline">المسيرة المهنية</h2>
+            <div class="flex flex-wrap gap-3 items-center text-sm">
+                <span class="muted font-bold" data-en="Status key:">مفتاح الحالة:</span>
+                <span class="tag tag-done"><i class="fas fa-check"></i><span data-en="Done">منجز</span></span><span class="muted text-xs" data-en="documented operational work">عمل فعلي موثق</span>
+                <span class="tag tag-output"><i class="fas fa-box"></i><span data-en="Delivered">مخرج</span></span><span class="muted text-xs" data-en="produced; final approval unconfirmed">أُنتج، واعتماده النهائي غير مؤكد</span>
+                <span class="tag tag-proposal"><i class="far fa-lightbulb"></i><span data-en="Proposal">مقترح</span></span><span class="muted text-xs" data-en="plan or study, no proof of execution">خطة أو دراسة</span>
+                <span class="tag tag-personal"><i class="fas fa-flask"></i><span data-en="Personal">تجريبي</span></span><span class="muted text-xs" data-en="personal project, not for a client">مشروع شخصي</span>
+            </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="skill-card group cursor-pointer hover:border-sky-400 transition-all" onclick="window.location.href='media.html'">
-                <i class="fas fa-bullseye text-sky-400 text-3xl mb-6"></i>
-                <h3 class="text-xl font-black mb-3">Media Buying</h3>
-                <p class="text-gray-500 text-sm mb-4" data-ar="إدارة حملات TikTok و Google Ads بميزانيات ضخمة." data-en="Managing TikTok & Google Ads campaigns with massive budgets.">إدارة حملات TikTok و Google Ads بميزانيات ضخمة.</p>
-                <span class="text-sky-400 text-xs font-bold uppercase tracking-widest group-hover:underline" data-ar="عرض النتائج ←" data-en="View Results ←">عرض النتائج ←</span>
+
+        <div class="timeline">
+            <!-- FUSUL -->
+            <div class="tl-item reveal">
+                <div class="card p-7 md:p-10">
+                    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-6">
+                        <div>
+                            <p class="accent font-bold text-sm mb-1" data-en="23 August 2026 — Present">23 أغسطس 2026 — الحين</p>
+                            <h3 class="text-2xl md:text-3xl font-black mb-1" data-en="E-Commerce &amp; Digital Marketing Specialist">أخصائي تطوير وتسويق إلكتروني</h3>
+                            <p class="muted font-bold" data-en="FUSUL Co. — Saudi Arabia">فصول (FUSUL Co.) — السعودية</p>
+                        </div>
+                        <div class="brand-strip">
+                            <img src="images/logos/fusul-white.svg" alt="FUSUL CO." class="brand-logo fusul logo-on-dark">
+                            <img src="images/logos/fusul-color.svg" alt="FUSUL CO." class="brand-logo fusul logo-on-light">
+                            <img src="images/logos/pilot-white.svg" alt="PILOT" class="brand-logo logo-on-dark">
+                            <img src="images/logos/pilot-blue.svg" alt="PILOT" class="brand-logo logo-on-light">
+                        </div>
+                    </div>
+                    <p class="muted italic mb-8" data-en="Work carried out as part of my role at FUSUL for the PILOT brand in Saudi Arabia.">أعمال نفذتها ضمن دوري في فصول لعلامة PILOT في السعودية.</p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-8">
+                        <div class="work-group">
+                            <h4><i class="fas fa-shield-halved accent"></i><span data-en="Digital asset &amp; access governance">حوكمة الحسابات والأصول الرقمية</span> <span class="tag tag-done" data-en="Done">منجز</span></h4>
+                            <ul>
+                                <li data-en="Audited ownership of TikTok, Meta and Instagram accounts and ad accounts, and identified the main Business Manager.">تدقيق ملكية حسابات TikTok و Meta و Instagram وحسابات الإعلانات، وتحديد مركز الأعمال الرئيسي.</li>
+                                <li data-en="Organized FUSUL's internal admin access and the agency's execution access.">تنظيم صلاحيات فصول الداخلية وصلاحيات الوكالة للتنفيذ.</li>
+                                <li data-en="Corrected TikTok verification documents and resubmitted until <b>Business Verification</b> succeeded.">تصحيح مستندات توثيق TikTok وإعادة التقديم حتى نجاح <b>Business Verification</b>.</li>
+                            </ul>
+                        </div>
+                        <div class="work-group">
+                            <h4><i class="fas fa-clapperboard accent"></i><span data-en="Agency &amp; content management">إدارة الوكالة والمحتوى</span> <span class="tag tag-done" data-en="Done">منجز</span></h4>
+                            <ul>
+                                <li data-en="Built an approval flow: idea → script → FUSUL review → production → final review → publish → measure.">بناء مسار اعتماد: فكرة ← نص ← مراجعة فصول ← إنتاج ← مراجعة نهائية ← نشر ← قياس.</li>
+                                <li data-en="Reviewed <b>27 pieces</b> in the September plan (11 posts + 6 videos + 10 stories) for product accuracy, identity, hooks and CTAs.">مراجعة <b>27 مادة</b> ضمن خطة سبتمبر (11 منشور + 6 فيديو + 10 قصص) من حيث دقة المنتج والهوية والـHooks والـCTA.</li>
+                                <li data-en="Separated FUSUL's responsibilities (direction &amp; review) from the agency's (shooting, design, execution), with an organic-first approach and a shoot-reuse strategy.">فصل مسؤوليات فصول (التوجيه والمراجعة) عن الوكالة (التصوير والتصميم والتنفيذ)، بتوجه عضوي أولاً واستراتيجية لإعادة استخدام التصوير.</li>
+                            </ul>
+                        </div>
+                        <div class="work-group">
+                            <h4><i class="fas fa-barcode accent"></i><span data-en="Products &amp; sales">المنتجات والمبيعات</span> <span class="tag tag-done" data-en="Done">منجز</span></h4>
+                            <ul>
+                                <li data-en="Organized a catalogue of <b>107 SKUs and 101 images</b> (codes, barcodes, sizes, colours, units).">تنظيم كتالوج <b>107 SKU و 101 صورة</b> (أكواد، باركود، مقاسات، ألوان، وحدات).</li>
+                                <li data-en="Organized the leads log and a process for distributing <b>15 opportunities to 4 sales reps</b>.">تنظيم سجل العملاء المحتملين وآلية توزيع <b>15 فرصة على 4 مسؤولي مبيعات</b>.</li>
+                                <li data-en="Arranged field-visit reports and prepared Q4 products and priorities with the Ninja promotion files.">ترتيب تقارير الزيارات الميدانية، وتجهيز منتجات وأولويات Q4 مع ملفات ترويج نينجا.</li>
+                            </ul>
+                        </div>
+                        <div class="work-group">
+                            <h4><i class="fas fa-store accent"></i><span data-en="Plans &amp; feasibility">الخطط ودراسة الجدوى</span> <span class="tag tag-proposal" data-en="Proposal">مقترح</span></h4>
+                            <ul>
+                                <li data-en="Content plans for September, October and November (November: <b>18 pieces</b> — 12 posts + 6 videos).">خطط محتوى سبتمبر وأكتوبر ونوفمبر (نوفمبر: <b>18 قطعة</b>: 12 منشور + 6 فيديو).</li>
+                                <li data-en="Pre-launch feasibility study for a PILOT online store: cost, stock, pricing, packaging, shipping, payment, marketing and break-even — covering <b>41 pen models and 226 variants</b>.">دراسة جدوى قبل الافتتاح لمتجر PILOT الإلكتروني: التكلفة، المخزون، التسعير، العبوات، الشحن، الدفع، التسويق، ونقطة التعادل، بنطاق <b>41 موديل قلم و 226 متغير</b>.</li>
+                                <li data-en="A ~45-second motion concept (horizontal &amp; vertical) and a Teacher's Day ad concept with V-BOARD MASTER.">مفهوم موشن ~45 ثانية (أفقي وعمودي)، ومفهوم إعلان يوم المعلم مع V-BOARD MASTER.</li>
+                            </ul>
+                        </div>
+                        <div class="work-group lg:col-span-2">
+                            <h4><i class="fas fa-toolbox accent"></i><span data-en="Company materials &amp; tools">مواد الشركة وأدواتها</span></h4>
+                            <ul>
+                                <li><span class="tag tag-done" data-en="Done">منجز</span> <span data-en="<b>Sales seasons calendar</b> — a public tool with countdowns to sales seasons.">
+                                    <b>تقويم مواسم المبيعات</b>: أداة منشورة للعامة فيها عد تنازلي لمواسم البيع.</span>
+                                    <a href="https://fusool-sales-seasons.ahmedaljefry.chatgpt.site" target="_blank" rel="noopener" class="accent font-bold whitespace-nowrap"><span data-en="Open tool">افتح الأداة</span> <i class="fas fa-arrow-up-right-from-square text-xs"></i></a></li>
+                                <li><span class="tag tag-output" data-en="Delivered">مخرج</span> <span data-en="Bilingual FUSUL company profile, developed through successive revisions up to <b>R17 (34 pages)</b>.">بروفايل شركة فصول بالعربي والإنجليزي، طوّرته عبر نسخ متتالية حتى <b>R17 (34 صفحة)</b>.</span></li>
+                                <li><span class="tag tag-output" data-en="Delivered">مخرج</span> <span data-en="FUSUL website review, Website Audit and Agency Brief, plus a local bilingual build (6 page types, 12 products) — under review.">مراجعة موقع فصول، و Website Audit و Agency Brief، ونسخة محلية بالعربي والإنجليزي (6 أنواع صفحات، 12 منتج)، وهي تحت المراجعة.</span></li>
+                                <li><span class="tag tag-done" data-en="Done">منجز</span> <span data-en="Prepared the FUSUL and PILOT logos as vector print files for packaging, and organized work on ClickUp and Google Drive with an operations guide.">تجهيز شعاري فصول و PILOT كملفات طباعة متجهة للتغليف، وتنظيم العمل على ClickUp و Google Drive مع دليل تشغيل.</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="skill-card group cursor-pointer hover:border-sky-400 transition-all" onclick="window.location.href='ai.html'">
-                <i class="fas fa-code text-sky-400 text-3xl mb-6"></i>
-                <h3 class="text-xl font-black mb-3">Web Systems</h3>
-                <p class="text-gray-500 text-sm mb-4" data-ar="بناء وتطوير مواقع سريعة وتطوير أنظمة ذكية." data-en="Building fast websites and developing intelligent systems.">بناء وتطوير مواقع سريعة وتطوير أنظمة ذكية.</p>
-                <span class="text-sky-400 text-xs font-bold uppercase tracking-widest group-hover:underline" data-ar="استكشاف المشاريع ←" data-en="Explore Projects ←">استكشاف المشاريع ←</span>
+
+            <!-- FREELANCE -->
+            <div class="tl-item reveal">
+                <div class="card p-7 md:p-10">
+                    <p class="accent font-bold text-sm mb-1" data-en="2020 — Present">2020 — الحين</p>
+                    <h3 class="text-2xl font-black mb-1" data-en="Web Developer &amp; Media Buyer">مطور ويب وميديا باير</h3>
+                    <p class="muted font-bold mb-6" data-en="Freelance">عمل مستقل</p>
+                    <div class="work-group">
+                        <ul>
+                            <li><span class="tag tag-done" data-en="Done">منجز</span> <span data-en="TikTok and Google Ads campaigns for Beyak, Wadi Halfa and Beauty Corner with <b>SAR 110,700+</b> in sales.">حملات TikTok و Google Ads لبياك ووادي حلفا وبيوتي كورنر بمبيعات <b>+110,700 ريال</b>.</span> <a href="media.html" class="accent font-bold whitespace-nowrap" data-en="Results →">النتائج ←</a></li>
+                            <li><span class="tag tag-done" data-en="Done">منجز</span> <span data-en="Fixed the language and theme system on the Spot Impact agency website, and built a conversion-focused landing page for coffee machines.">إصلاح نظام اللغات والسمات في موقع وكالة Spot Impact، وصفحة هبوط لمكائن القهوة مصممة للتحويل.</span> <a href="ai.html" class="accent font-bold whitespace-nowrap" data-en="Case study →">دراسة الحالة ←</a></li>
+                        </ul>
+                    </div>
+                </div>
             </div>
-            <div class="skill-card">
-                <i class="fas fa-robot text-sky-400 text-3xl mb-6"></i>
-                <h3 class="text-xl font-black mb-3">AI Automation</h3>
-                <p class="text-gray-500 text-sm" data-ar="أتمتة المهام المكتبية الروتينية لرفع الكفاءة." data-en="Automating routine office tasks to boost efficiency.">أتمتة المهام المكتبية الروتينية لرفع الكفاءة.</p>
+
+            <!-- SALES -->
+            <div class="tl-item reveal">
+                <div class="card p-7 md:p-10">
+                    <p class="accent font-bold text-sm mb-1" data-en="2020 — Present">2020 — الحين</p>
+                    <h3 class="text-2xl font-black mb-1" data-en="Sales Specialist">أخصائي مبيعات</h3>
+                    <div class="work-group mt-5">
+                        <ul>
+                            <li data-en="Field sales, negotiation and closing, with a focus on monthly targets and long-term customer relationships.">مبيعات ميدانية، وتفاوض وإغلاق صفقات، مع تركيز على المستهدفات الشهرية وعلاقات العملاء طويلة المدى.</li>
+                            <li data-en="Coordinated tasks across the team to keep the sales workflow smooth.">تنسيق المهام بين الفريق لضمان سلاسة سير المبيعات.</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
-            <div class="skill-card">
-                <i class="fas fa-users-cog text-sky-400 text-3xl mb-6"></i>
-                <h3 class="text-xl font-black mb-3">Leadership</h3>
-                <p class="text-gray-500 text-sm" data-ar="إدارة وتوجيه الفرق لتحقيق المستهدفات بجودة عالية." data-en="Leading and directing teams to achieve targets with high quality.">إدارة وتوجيه الفرق لتحقيق المستهدفات بجودة عالية.</p>
+        </div>
+    </section>
+
+    <!-- ============ PROJECTS ============ -->
+    <section id="projects" class="section">
+        <div class="mb-12 reveal">
+            <p class="eyebrow mb-3" data-en="Projects">المشاريع</p>
+            <h2 class="section-title mb-4" data-en="Personal tech projects">مشاريع تقنية شخصية</h2>
+            <p class="muted max-w-3xl flex flex-wrap items-center gap-2"><span class="tag tag-personal"><i class="fas fa-flask"></i><span data-en="Personal">تجريبي</span></span>
+                <span data-en="Projects I built to demonstrate technical skill — not for clients, and without real sales.">مشاريع بنيتها لإثبات المهارة التقنية، مو لعملاء ولا فيها مبيعات حقيقية.</span></p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- TravelCore -->
+            <article class="card card-lift p-6 md:p-8 lg:row-span-2 reveal">
+                <div class="flex items-start justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-2xl font-black" data-en="TravelCore — travel booking platform">TravelCore: منصة حجوزات سفر</h3>
+                        <p class="muted text-sm font-bold" data-en="Mobile app + API + database">تطبيق جوال + خادم + قاعدة بيانات</p>
+                    </div>
+                    <span class="tag tag-personal" data-en="Personal">تجريبي</span>
+                </div>
+                <div class="shot mx-auto mb-6" style="max-width:300px; aspect-ratio: 750/1500;"><img src="images/projects/travelcore.jpg" alt="TravelCore app" loading="lazy"></div>
+                <div class="work-group mb-6"><ul>
+                    <li data-en="Hotel, flight and taxi booking requests that can be created locally even when the server is offline.">طلبات حجز فنادق وطيران وتاكسي، تتسجل حتى لو الخادم طافي.</li>
+                    <li data-en="Idempotency protection so repeated taps never create duplicate bookings.">حماية من تكرار الحجز لو العميل ضغط أكثر من مرة.</li>
+                    <li data-en="Admin read models that summarize requests without exposing sensitive traveler data.">لوحة إدارة تلخّص الطلبات بدون كشف بيانات المسافر الحساسة.</li>
+                </ul></div>
+                <div class="flex flex-wrap gap-2"><span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">TypeScript</span><span class="chip">PostgreSQL</span><span class="chip">Drizzle ORM</span></div>
+            </article>
+
+            <!-- BurgerOS Live -->
+            <article class="card card-lift p-6 md:p-8 reveal">
+                <div class="flex items-start justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-2xl font-black" data-en="BurgerOS Live — multi-branch ordering">BurgerOS Live: نظام طلبات متعدد الفروع</h3>
+                        <p class="muted text-sm font-bold" data-en="Demo brand: Ember Burger">واجهة العرض: Ember Burger</p>
+                    </div>
+                    <span class="tag tag-personal" data-en="Personal">تجريبي</span>
+                </div>
+                <div class="shot mb-6" style="aspect-ratio:1440/800"><img src="images/projects/burgeros-live.jpg" alt="BurgerOS Live" loading="lazy"></div>
+                <div class="work-group mb-6"><ul>
+                    <li data-en="Bilingual pickup storefront with branch-specific prices and availability.">متجر استلام بالعربي والإنجليزي، بأسعار وتوفر مختلف لكل فرع.</li>
+                    <li data-en="Moyasar payment integration (test mode) with secure webhook verification.">ربط بوابة دفع ميسّر (وضع الاختبار) مع تحقق آمن من الدفع.</li>
+                    <li data-en="Kitchen Kanban, staff dashboard and role-based access.">شاشة مطبخ Kanban ولوحة موظفين وصلاحيات.</li>
+                </ul></div>
+                <div class="flex flex-wrap gap-2"><span class="chip">Next.js 15</span><span class="chip">React 19</span><span class="chip">Supabase</span><span class="chip">Moyasar</span><span class="chip">Tailwind</span></div>
+            </article>
+
+            <!-- Coach Marwa -->
+            <article class="card card-lift p-6 md:p-8 reveal">
+                <div class="flex items-start justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-2xl font-black" data-en="Coach Marwa — coaching platform">منصة الكوتش مروة</h3>
+                        <p class="muted text-sm font-bold" data-en="Coaching, courses and e-books">كوتشنج ودورات وكتب رقمية</p>
+                    </div>
+                    <span class="tag tag-personal" data-en="Personal">تجريبي</span>
+                </div>
+                <div class="shot mb-6" style="aspect-ratio:1440/800"><img src="images/projects/coach-marwa.jpg" alt="Coach Marwa platform" loading="lazy"></div>
+                <p class="muted mb-6" data-en="A platform for a personal-growth and relationships coach: coaching services, online course paths, e-books and testimonials.">منصة لمدربة تطوير ذاتي وعلاقات: خدمات كوتشنج، ومسارات دورات أونلاين، وكتب رقمية، وآراء المتدربين.</p>
+                <div class="flex flex-wrap gap-2"><span class="chip">Next.js</span><span class="chip">TypeScript</span><span class="chip">Tailwind</span></div>
+            </article>
+
+            <!-- BurgerOS Menus -->
+            <article class="card card-lift p-6 md:p-8 lg:col-span-2 reveal">
+                <div class="flex items-start justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-2xl font-black" data-en="BurgerOS Menu &amp; Flint — QR digital menus">BurgerOS Menu و Flint: منيو رقمي بالـ QR</h3>
+                        <p class="muted text-sm font-bold" data-en="Two designs from one template family">تصميمين من نفس عائلة القوالب</p>
+                    </div>
+                    <span class="tag tag-personal" data-en="Personal">تجريبي</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="shot" style="aspect-ratio:1440/800"><img src="images/projects/burgeros-menu.jpg" alt="Ember Burger digital menu" loading="lazy"></div>
+                    <div class="shot" style="aspect-ratio:1440/800"><img src="images/projects/burgeros-flint.jpg" alt="Flint Burger digital menu" loading="lazy"></div>
+                </div>
+                <p class="muted mb-6" data-en="Bilingual digital-menu websites opened by scanning a QR code: items, prices, ingredients, allergens, branches and delivery-app links.">مواقع منيو رقمي بالعربي والإنجليزي تفتح بمسح QR: الأصناف، والأسعار، والمكونات، ومسببات الحساسية، والفروع، وروابط تطبيقات التوصيل.</p>
+                <div class="flex flex-wrap gap-2"><span class="chip">Next.js 15</span><span class="chip">TypeScript</span><span class="chip">Tailwind v4</span><span class="chip">i18n RTL/LTR</span></div>
+            </article>
+        </div>
+
+        <!-- Client work links -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
+            <a href="media.html" class="card card-lift p-8 group reveal">
+                <div class="flex items-center justify-between mb-4"><i class="fas fa-bullseye accent text-3xl"></i><span class="tag tag-done" data-en="Done">منجز</span></div>
+                <h3 class="text-xl font-black mb-2">Media Buying</h3>
+                <p class="muted text-sm mb-4" data-en="Client campaigns: Beyak, Wadi Halfa and Beauty Corner — SAR 110,700+ in sales and 1,750+ orders.">حملات عملاء: بياك ووادي حلفا وبيوتي كورنر، بمبيعات +110,700 ريال و +1,750 طلب.</p>
+                <span class="accent text-sm font-bold group-hover:underline" data-en="View results →">عرض النتائج ←</span>
+            </a>
+            <a href="ai.html" class="card card-lift p-8 group reveal">
+                <div class="flex items-center justify-between mb-4"><i class="fas fa-code accent text-3xl"></i><span class="tag tag-done" data-en="Done">منجز</span></div>
+                <h3 class="text-xl font-black mb-2">Web Solutions</h3>
+                <p class="muted text-sm mb-4" data-en="Spot Impact: rebuilding a broken language/theme system. Plus a conversion landing page for coffee machines.">Spot Impact: إعادة بناء نظام لغات وسمات معطّل، وصفحة هبوط لمكائن القهوة.</p>
+                <span class="accent text-sm font-bold group-hover:underline" data-en="View case study →">عرض دراسة الحالة ←</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ============ SKILLS ============ -->
+    <section id="skills" class="section">
+        <div class="mb-12 reveal">
+            <p class="eyebrow mb-3" data-en="Skills">المهارات</p>
+            <h2 class="section-title" data-en="What I work with">أدواتي ومهاراتي</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="card card-lift p-7 reveal"><i class="fas fa-bullhorn accent text-2xl mb-4"></i><h3 class="font-black text-lg mb-3" data-en="Digital marketing">التسويق الرقمي</h3><p class="muted text-sm leading-7" data-en="TikTok Ads, Google Ads, content review, content plans, agency management">TikTok Ads، Google Ads، مراجعة المحتوى، خطط المحتوى، إدارة الوكالات</p></div>
+            <div class="card card-lift p-7 reveal"><i class="fas fa-cart-shopping accent text-2xl mb-4"></i><h3 class="font-black text-lg mb-3" data-en="E-commerce">التجارة الإلكترونية</h3><p class="muted text-sm leading-7" data-en="Catalogue &amp; SKU organization, feasibility studies, pricing, packaging, shipping">تنظيم الكتالوج و SKU، دراسات الجدوى، التسعير، العبوات، الشحن</p></div>
+            <div class="card card-lift p-7 reveal"><i class="fas fa-user-shield accent text-2xl mb-4"></i><h3 class="font-black text-lg mb-3" data-en="Account governance">حوكمة الحسابات</h3><p class="muted text-sm leading-7" data-en="Asset ownership, access management, TikTok Business Verification">ملكية الأصول، الصلاحيات، توثيق TikTok التجاري</p></div>
+            <div class="card card-lift p-7 reveal"><i class="fas fa-code accent text-2xl mb-4"></i><h3 class="font-black text-lg mb-3" data-en="Web development">تطوير الويب</h3><p class="muted text-sm leading-7">Next.js · React · TypeScript · Tailwind</p></div>
+            <div class="card card-lift p-7 reveal"><i class="fas fa-mobile-screen accent text-2xl mb-4"></i><h3 class="font-black text-lg mb-3" data-en="Mobile apps">تطبيقات الجوال</h3><p class="muted text-sm leading-7">React Native · Expo</p></div>
+            <div class="card card-lift p-7 reveal"><i class="fas fa-database accent text-2xl mb-4"></i><h3 class="font-black text-lg mb-3" data-en="Data &amp; backend">قواعد البيانات والخوادم</h3><p class="muted text-sm leading-7">PostgreSQL · Supabase · Drizzle · Moyasar</p></div>
+            <div class="card card-lift p-7 reveal"><i class="fas fa-robot accent text-2xl mb-4"></i><h3 class="font-black text-lg mb-3" data-en="AI">الذكاء الاصطناعي</h3><p class="muted text-sm leading-7" data-en="Prompt engineering, task automation, AI content creation">هندسة الأوامر، أتمتة المهام، صناعة المحتوى</p></div>
+            <div class="card card-lift p-7 reveal"><i class="fas fa-list-check accent text-2xl mb-4"></i><h3 class="font-black text-lg mb-3" data-en="Tools &amp; leadership">الأدوات والإدارة</h3><p class="muted text-sm leading-7" data-en="ClickUp, Google Drive/Sheets, Excel, team coordination">ClickUp، Google Drive/Sheets، Excel، تنسيق الفرق</p></div>
+        </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section id="contact" class="section pb-24">
+        <div class="card p-10 md:p-14 text-center reveal">
+            <h2 class="section-title mb-4" data-en="Let's work together">خلنا نشتغل سوا</h2>
+            <p class="muted text-lg mb-8 max-w-2xl mx-auto" data-en="Have a project, a campaign or a role in mind? Reach out directly.">عندك مشروع أو حملة أو فرصة عمل؟ تواصل معي مباشرة.</p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <a href="https://wa.me/966571902873" target="_blank" rel="noopener" class="glass-btn cta-main"><i class="fab fa-whatsapp"></i> <span data-en="WhatsApp">واتساب</span></a>
+                <a href="mailto:ahmedaljefry123@gmail.com" class="glass-btn"><i class="fas fa-envelope"></i> <span data-en="Email">البريد</span></a>
+                <a id="cv-download-2" href="cv-ar.pdf" download="Ahmed_Aljefry_CV.pdf" class="glass-btn"><i class="fas fa-file-download"></i> <span data-en="Resume">السيرة الذاتية</span></a>
             </div>
         </div>
     </section>
 
     <footer>
-        <div class="flex flex-col items-center gap-4">
-            <div class="text-gray-500 text-sm font-bold tracking-widest flex items-center gap-2">
-                <i class="fas fa-code text-sky-400"></i>
-                <span data-ar="تم تطوير الموقع بواسطة أحمد الجفري" data-en="Developed by Ahmed Al-Jafri">تم تطوير الموقع بواسطة أحمد الجفري</span>
-            </div>
-            <p class="text-gray-600 text-xs uppercase tracking-[3px]">© 2026 All Rights Reserved</p>
-        </div>
+        <p class="muted text-sm font-bold" data-en="Designed &amp; developed by Ahmed Aljefry">تصميم وتطوير أحمد الجفري</p>
+        <p class="muted text-xs mt-2 opacity-70" data-en="FUSUL and PILOT logos are the property of their owners and are shown to describe my role.">شعارات فصول و PILOT ملك لأصحابها، ومعروضة لتوضيح دوري.</p>
+        <p class="muted text-xs mt-2 opacity-70">© 2026</p>
     </footer>
 
     <script>
+        /* ---------- particles background ---------- */
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
-        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        function sizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
+        sizeCanvas(); addEventListener('resize', sizeCanvas);
         class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2;
-                this.speedX = Math.random() * 0.5 - 0.25;
-                this.speedY = Math.random() * 0.5 - 0.25;
-            }
-            update() {
-                this.x += this.speedX; this.y += this.speedY;
-                if (this.x > canvas.width) this.x = 0; if (this.x < 0) this.x = canvas.width;
-                if (this.y > canvas.height) this.y = 0; if (this.y < 0) this.y = canvas.height;
-            }
+            constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.size = Math.random() * 2; this.vx = Math.random() * 0.5 - 0.25; this.vy = Math.random() * 0.5 - 0.25; }
+            update() { this.x = (this.x + this.vx + canvas.width) % canvas.width; this.y = (this.y + this.vy + canvas.height) % canvas.height; }
             draw() { ctx.fillStyle = '#00d2ff'; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
         }
-        function init() { for (let i = 0; i < 100; i++) particles.push(new Particle()); }
-        function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
-        init(); animate();
+        for (let i = 0; i < 90; i++) particles.push(new Particle());
+        (function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); })();
 
-        const words = ["Digital Business Specialist", "Media Buyer", "Web Developer", "AI Prompt Engineer"];
-        let i = 0, j = 0, currentWord = "", isDeleting = false;
+        /* ---------- typewriter ---------- */
+        const words = {
+            ar: ["أخصائي تسويق إلكتروني", "مطور منصات ويب وتطبيقات", "ميديا باير"],
+            en: ["E-Commerce Specialist", "Web & App Developer", "Media Buyer"]
+        };
+        let currentLang = 'ar', wi = 0, ci = 0, deleting = false, typeTimer;
         function type() {
-            currentWord = words[i];
-            if (isDeleting) {
-                document.getElementById("typewriter").textContent = currentWord.substring(0, j - 1);
-                j--;
-                if (j == 0) { isDeleting = false; i = (i + 1) % words.length; }
-            } else {
-                document.getElementById("typewriter").textContent = currentWord.substring(0, j + 1);
-                j++;
-                if (j == currentWord.length) { isDeleting = true; setTimeout(type, 2000); return; }
-            }
-            setTimeout(type, isDeleting ? 50 : 150);
+            const list = words[currentLang], word = list[wi % list.length], el = document.getElementById('typewriter');
+            ci += deleting ? -1 : 1;
+            el.textContent = word.substring(0, ci);
+            if (!deleting && ci === word.length) { deleting = true; typeTimer = setTimeout(type, 2000); return; }
+            if (deleting && ci === 0) { deleting = false; wi++; }
+            typeTimer = setTimeout(type, deleting ? 45 : 110);
         }
 
+        /* ---------- language (keeps inner markup, flips direction) ---------- */
+        document.querySelectorAll('[data-en]').forEach(el => { el.dataset.ar = el.innerHTML; });
+        function toggleLang() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const root = document.documentElement;
+            root.lang = currentLang; root.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.dataset[currentLang]; });
+            const cv = currentLang === 'ar' ? 'cv-ar.pdf' : 'cv-en.pdf';
+            document.getElementById('cv-download').href = cv;
+            document.getElementById('cv-download-2').href = cv;
+            clearTimeout(typeTimer); wi = 0; ci = 0; deleting = false; type();
+        }
+
+        /* ---------- theme ---------- */
         function toggleTheme() {
             document.documentElement.classList.toggle('light-mode');
             const icon = document.getElementById('theme-icon');
             icon.classList.toggle('fa-moon'); icon.classList.toggle('fa-sun');
         }
 
-        let currentLang = 'ar';
-        function toggleLang() {
-            currentLang = currentLang === 'ar' ? 'en' : 'ar';
-            document.getElementById('cv-download').href = currentLang === 'ar' ? 'cv-ar.pdf' : 'cv-en.pdf';
-            document.querySelectorAll('[data-ar]').forEach(el => { el.innerText = el.getAttribute(`data-${currentLang}`); });
-        }
-
-        window.onload = () => {
-            const tl = gsap.timeline();
-            tl.to(".nav", { opacity: 1, duration: 0.8 })
-              .to(".hero-title", { opacity: 1, y: 0, duration: 0.8 }, "-=0.4")
-              .to(".hero-sub", { opacity: 1, y: 0, duration: 0.8, stagger: 0.2 }, "-=0.6")
-              .to(".cta-main", { opacity: 1, y: 0, duration: 0.6 }, "-=0.4")
-              .to("#personal-image", { opacity: 1, scale: 1, y: 0, duration: 1, ease: "back.out(1.2)" }, "-=0.8");
+        /* ---------- entrance & scroll reveals ---------- */
+        window.addEventListener('load', () => {
             type();
-        };
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap) {
+                document.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+                return;
+            }
+            gsap.registerPlugin(ScrollTrigger);
+            gsap.from('.nav', { opacity: 0, y: -20, duration: 0.7 });
+            gsap.from('.hero-in', { opacity: 0, y: 30, duration: 0.8, stagger: 0.12, delay: 0.2 });
+            document.querySelectorAll('.reveal').forEach(el => {
+                gsap.to(el, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+            });
+        });
     </script>
 </body>
 </html>
