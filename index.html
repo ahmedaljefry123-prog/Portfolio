@@ -124,6 +124,28 @@
         .chip { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: rgba(0, 210, 255, 0.08); color: var(--primary); border: 1px solid rgba(0, 210, 255, 0.2); }
 
         @media (min-width: 1100px) { .obj-head { min-height: 190px; } }
+        /* exploded pen view */
+        #pen-overlay { position: fixed; inset: 0; z-index: 1001; background: rgba(5, 5, 10, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            opacity: 0; pointer-events: none; transition: opacity 0.5s; touch-action: none; cursor: grab; }
+        .light-mode #pen-overlay { background: rgba(240, 242, 245, 0.78); }
+        .pen-open #pen-overlay { opacity: 1; pointer-events: auto; }
+        .pen-open #pen-overlay:active { cursor: grabbing; }
+        .pen-open canvas#scene { z-index: 1002; }
+        .pen-open, .pen-open body { overflow: hidden; }
+        #pen-close { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); z-index: 1; padding: 10px 20px; border-radius: 999px; font-weight: 700;
+            background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+        .pen-help { position: absolute; bottom: 26px; left: 0; right: 0; text-align: center; color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+        #pen-lines { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1003; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+        #pen-lines line { stroke: rgba(139, 92, 246, 0.7); stroke-width: 1; }
+        .pen-open #pen-lines, .pen-open #pen-labels { visibility: visible; }
+        #pen-lines, #pen-labels { visibility: hidden; }
+        #pen-labels { position: fixed; inset: 0; z-index: 1004; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+        .pen-label { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+            color: var(--text); background: var(--nav-bg); border: 1px solid rgba(0, 210, 255, 0.45); backdrop-filter: blur(8px); }
+        #pen-hint { position: fixed; top: 0; left: 0; z-index: 49; pointer-events: none; font-size: 0.78rem; font-weight: 700; padding: 6px 14px; border-radius: 999px;
+            color: var(--text); background: var(--surface); border: 1px solid rgba(139, 92, 246, 0.5); opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+        #pen-hint.show { opacity: 1; animation: hintPulse 2s ease-in-out infinite; }
+        @keyframes hintPulse { 50% { box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.15); } }
         @media (max-width: 1099px) { .obj-head { padding-top: 170px; } }
         footer { border-top: 1px solid var(--border); padding: 40px 10%; text-align: center; }
 
@@ -168,6 +190,10 @@
 <body>
 
     <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="pen-overlay" aria-hidden="true"><button id="pen-close" type="button"><i class="fas fa-xmark"></i> <span data-en="Close">إغلاق</span></button><p class="pen-help"><i class="fas fa-hand-pointer"></i> <span data-en="Drag to turn the pen">اسحب لتدوير القلم</span></p></div>
+    <svg id="pen-lines" aria-hidden="true"></svg>
+    <div id="pen-labels" aria-hidden="true"></div>
+    <div id="pen-hint" aria-hidden="true"><i class="fas fa-hand-pointer"></i> <span data-en="Click the pen">اضغط على القلم</span></div>
     <div class="bg-glow"></div>
 
     <!-- ============ NAV ============ -->
@@ -662,16 +688,35 @@
         const grip     = new THREE.MeshPhysicalMaterial({ color: 0x1a1d24, metalness: 0.1, roughness: 0.55, clearcoat: 0.4 });
         const darkBlue = new THREE.MeshPhysicalMaterial({ color: 0x0d1f4d, metalness: 0.8, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 });
 
+        const refillMat = new THREE.MeshPhysicalMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.6, roughness: 0.25, clearcoat: 0.5 });
+        const inkMat    = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.35 });
+
+        // each part is its own group so it can slide out in the exploded view
+        function part(g, key, ar, en, explode, ...meshes) {
+            const grp = new THREE.Group(); meshes.forEach(m => grp.add(m));
+            grp.userData = { key, ar, en, explode, base: new THREE.Vector3() };
+            g.add(grp); g.userData.parts.push(grp);
+            return grp;
+        }
         function makePen() {
-            const g = new THREE.Group();
-            g.add(lathe([[0, -2.1], [0.012, -2.08], [0.03, -2.0], [0.06, -1.86], [0.1, -1.7], [0.13, -1.62], [0.135, -1.58]], chrome));      // tip
-            const ribs = [];                                                                                                                 // ribbed grip
+            const g = new THREE.Group(); g.userData.parts = [];
+            const V = (x, y, z) => new THREE.Vector3(x, y, z);
+            // outside
+            part(g, 'tip', 'السن المعدني', 'Metal tip', V(0, -1.55, 0),
+                lathe([[0, -2.1], [0.012, -2.08], [0.03, -2.0], [0.06, -1.86], [0.1, -1.7], [0.13, -1.62], [0.135, -1.58]], chrome));
+            const ribs = [];
             for (let i = 0; i <= 48; i++) { const y = -1.58 + (i / 48) * 0.95; ribs.push([0.15 + Math.max(0, Math.sin(i * 1.6)) * 0.012, y]); }
-            g.add(lathe([[0.135, -1.58], ...ribs, [0.15, -0.63]], grip));
-            g.add(lathe([[0.15, -0.63], [0.158, -0.6], [0.162, 0.4], [0.16, 1.18]], barrel));                                               // barrel
-            g.add(lathe([[0.16, 1.18], [0.172, 1.2], [0.172, 1.3], [0.165, 1.32]], chrome));                                                // ring
-            g.add(lathe([[0.165, 1.32], [0.168, 1.4], [0.166, 1.85], [0.155, 1.95], [0.12, 2.02], [0.06, 2.05], [0, 2.06]], darkBlue));    // cap
-            // clip
+            part(g, 'grip', 'قبضة مطاطية', 'Rubber grip', V(0, -0.85, 0), lathe([[0.135, -1.58], ...ribs, [0.15, -0.63]], grip));
+            // PILOT logo printed flat on the barrel (official file; shape, proportions and colour unchanged)
+            const LOGO_LEN = 0.75, LOGO_ASPECT = 362.45 / 96.32, R = 0.1632;
+            const thetaLen = (LOGO_LEN / LOGO_ASPECT) / R;
+            const logoMat = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+            const logo = new THREE.Mesh(new THREE.CylinderGeometry(R, R, LOGO_LEN, 32, 1, true, -thetaLen / 2, thetaLen), logoMat);
+            logo.position.y = 0.2; logo.renderOrder = 2; logo.visible = false;
+            part(g, 'barrel', 'الجسم المعدني', 'Metal barrel', V(0, 0, 0), lathe([[0.15, -0.63], [0.158, -0.6], [0.162, 0.4], [0.16, 1.18]], barrel), logo);
+            part(g, 'ring', 'حلقة كروم', 'Chrome ring', V(0, 0.55, 0), lathe([[0.16, 1.18], [0.172, 1.2], [0.172, 1.3], [0.165, 1.32]], chrome));
+            part(g, 'cap', 'الغطاء والضاغط', 'Cap & clicker', V(0, 1.15, 0),
+                lathe([[0.165, 1.32], [0.168, 1.4], [0.166, 1.85], [0.155, 1.95], [0.12, 2.02], [0.06, 2.05], [0, 2.06]], darkBlue));
             const clip = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.95, 0.035, 1, 8, 1), chrome);
             const cp = clip.geometry.attributes.position;
             for (let i = 0; i < cp.count; i++) { const y = cp.getY(i); cp.setZ(i, cp.getZ(i) + (y < -0.35 ? (y + 0.35) * -0.08 : 0)); }
@@ -679,14 +724,19 @@
             clip.position.set(0, 1.52, 0.2);
             const clipBall = new THREE.Mesh(new THREE.SphereGeometry(0.045, 24, 16), chrome); clipBall.position.set(0, 1.06, 0.215);
             const clipRoot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.06), chrome); clipRoot.position.set(0, 1.97, 0.165);
-            g.add(clip, clipBall, clipRoot);
-            // PILOT logo printed flat on the barrel (official file; shape, proportions and colour unchanged)
-            const LOGO_LEN = 0.75, LOGO_ASPECT = 362.45 / 96.32, R = 0.1632;
-            const thetaLen = (LOGO_LEN / LOGO_ASPECT) / R;
-            const logoMat = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-            const logo = new THREE.Mesh(new THREE.CylinderGeometry(R, R, LOGO_LEN, 32, 1, true, -thetaLen / 2, thetaLen), logoMat);
-            logo.position.y = 0.2; logo.renderOrder = 2; logo.visible = false;
-            g.add(logo);
+            part(g, 'clip', 'المشبك', 'Clip', V(0, 1.15, 0.55), clip, clipBall, clipRoot);
+            // inside (hidden until the pen comes apart)
+            const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.75, 24), refillMat); tube.position.y = -0.18;
+            const ink = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1.9, 24), inkMat); ink.position.y = -0.6;
+            const point = lathe([[0, -1.86], [0.01, -1.84], [0.025, -1.72], [0.045, -1.56]], chrome, 24);
+            part(g, 'refill', 'أنبوب الحبر', 'Ink refill', V(0.85, -0.25, 0), tube, ink, point);
+            const coil = [];
+            for (let i = 0; i <= 200; i++) { const a = i / 200 * Math.PI * 2 * 9; coil.push(new THREE.Vector3(Math.cos(a) * 0.065, -1.5 + i / 200 * 0.42, Math.sin(a) * 0.065)); }
+            const spring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coil), 400, 0.007, 6), chrome);
+            part(g, 'spring', 'الزنبرك', 'Spring', V(0.85, -1.05, 0), spring);
+            // invisible, wider touch target so the pen is easy to tap on phones
+            const hitbox = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 4.4, 12), new THREE.MeshBasicMaterial());
+            hitbox.visible = false; g.add(hitbox);
             g.userData.logo = logoMat; g.userData.logoMesh = logo;
             g.userData.length = 4.16;
             return g;
@@ -829,17 +879,111 @@
             phoneRig.visible = f > 0.01 && e.bottom > -innerHeight * 0.3;
         }
 
+        /* ---------- exploded view: click the pen to take it apart ---------- */
+        const focus = { open: false, t: 0, spin: 0, tilt: 0.25, drag: null, autoSpin: true };
+        const overlay = document.getElementById('pen-overlay');
+        const labelsBox = document.getElementById('pen-labels');
+        const linesSvg = document.getElementById('pen-lines');
+        const hint = document.getElementById('pen-hint');
+        const labelEls = pen.userData.parts.map(p => {
+            const el = document.createElement('span'); el.className = 'pen-label'; labelsBox.appendChild(el);
+            const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); linesSvg.appendChild(ln);
+            return { el, ln, p };
+        });
+        const LABEL_SIDE = { tip: -1, grip: -1, barrel: -1, ring: 1, cap: -1, clip: 1, refill: 1, spring: 1 };
+        const ray = new THREE.Raycaster(), rp = new THREE.Vector2();
+        function hitPen(x, y) {
+            if (!penRig.visible) return false;
+            rp.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(rp, camera);
+            return ray.intersectObject(pen, true).length > 0;
+        }
+        function setOpen(v) {
+            if (focus.open === v) return;
+            focus.open = v; focus.autoSpin = true;
+            root.classList.toggle('pen-open', v);
+            labelEls.forEach(({ el, p }) => { el.textContent = root.lang === 'en' ? p.userData.en : p.userData.ar; });
+            if (v) { hint.classList.remove('show'); localStorage.setItem('penOpened', '1'); }
+            if (reduceMotion) { focus.t = v ? 1 : 0; requestAnimationFrame(tick); }
+        }
+        addEventListener('click', e => {
+            if (focus.open) { if (!e.target.closest('#pen-close') && focus.dragMoved) return; if (e.target.closest('#pen-close') || !hitPen(e.clientX, e.clientY)) setOpen(false); return; }
+            if (e.target.closest('a, button')) return;
+            if (hitPen(e.clientX, e.clientY)) { e.preventDefault(); setOpen(true); }
+        });
+        addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+        addEventListener('pointermove', e => {
+            if (focus.open || !matchMedia('(pointer: fine)').matches) return;
+            document.body.style.cursor = hitPen(e.clientX, e.clientY) ? 'pointer' : '';
+        }, { passive: true });
+        // drag to turn the pen while it's apart
+        overlay.addEventListener('pointerdown', e => { focus.drag = { x: e.clientX, y: e.clientY }; focus.dragMoved = false; focus.autoSpin = false; overlay.setPointerCapture(e.pointerId); });
+        overlay.addEventListener('pointermove', e => {
+            if (!focus.drag) return;
+            const dx = e.clientX - focus.drag.x, dy = e.clientY - focus.drag.y;
+            if (Math.abs(dx) + Math.abs(dy) > 4) focus.dragMoved = true;
+            focus.spin += dx * 0.012; focus.tilt = THREE.MathUtils.clamp(focus.tilt + dy * 0.006, -0.9, 0.9);
+            focus.drag = { x: e.clientX, y: e.clientY };
+        });
+        ['pointerup', 'pointercancel'].forEach(t => overlay.addEventListener(t, () => { focus.drag = null; setTimeout(() => { focus.dragMoved = false; }, 0); }));
+
+        const qRest = new THREE.Quaternion(), qFocus = new THREE.Quaternion(), eul = new THREE.Euler(), pRest = new THREE.Vector3(), tmpV = new THREE.Vector3();
+        function updateFocus(dt) {
+            focus.t = THREE.MathUtils.clamp(focus.t + (focus.open ? 1 : -1) * dt * 1.6, 0, 1);
+            const k = ease(focus.t), ex = ease(clamp01((focus.t - 0.35) / 0.65));
+            if (focus.t > 0) {
+                const wide = innerWidth > innerHeight;
+                screenToWorld(innerWidth / 2, innerHeight * (wide ? 0.5 : 0.47), tmpV);
+                const spanPx = wide ? Math.min(innerWidth * 0.84 / 1.75, 560) : Math.min(innerHeight * 0.78 / 1.75, innerWidth * 1.2);   // exploded pen ≈ 1.75× assembled length
+                const sFocus = (spanPx * wpp()) / pen.userData.length;
+                pRest.copy(penRig.position); qRest.copy(penRig.quaternion);
+                const sRest = penRig.scale.x;
+                eul.set(focus.tilt, 0, wide ? -Math.PI / 2 : 0); qFocus.setFromEuler(eul);
+                penRig.position.lerpVectors(pRest, tmpV, k);
+                penRig.quaternion.slerpQuaternions(qRest, qFocus, k);
+                penRig.scale.setScalar(THREE.MathUtils.lerp(sRest, sFocus, k));
+                penRig.visible = true;
+                if (focus.autoSpin && !focus.drag) focus.spin += dt * 0.45;
+                pen.rotation.y = THREE.MathUtils.lerp(pen.rotation.y, focus.spin, k);
+            }
+            pen.userData.parts.forEach(p => p.position.copy(p.userData.explode).multiplyScalar(ex));
+            pen.position.y = 0.2 * ex;   // keep the spread-out pen centred
+            // labels follow their parts on screen
+            const showLabels = ex > 0.9;
+            labelsBox.style.opacity = showLabels ? 1 : 0; linesSvg.style.opacity = showLabels ? 1 : 0;
+            if (showLabels) {
+                penRig.updateMatrixWorld(true);
+                const c = tmpV.clone().project(camera);
+                labelEls.forEach(({ el, ln, p }, i) => {
+                    const box = new THREE.Box3().setFromObject(p), w = box.getCenter(new THREE.Vector3()).project(camera);
+                    const sx = (w.x + 1) / 2 * innerWidth, sy = (1 - w.y) / 2 * innerHeight;
+                    const wide = innerWidth > innerHeight, side = LABEL_SIDE[p.userData.key];
+                    const hw = el.offsetWidth / 2 + 8;   // keep every label fully on screen
+                    const lx = THREE.MathUtils.clamp(wide ? sx : sx + side * Math.min(110, innerWidth * 0.28), hw, innerWidth - hw), ly = wide ? sy + side * 95 : sy;
+                    el.style.transform = `translate(${lx}px, ${ly}px) translate(-50%, -50%)`;
+                    ln.setAttribute('x1', sx); ln.setAttribute('y1', sy); ln.setAttribute('x2', lx); ln.setAttribute('y2', ly);
+                });
+            }
+            // "click the pen" hint under the pen in the hero
+            if (!focus.open && focus.t === 0 && penRig.visible && intro >= 1 && !localStorage.getItem('penOpened') && scrollY < innerHeight * 0.4) {
+                const r = portrait.getBoundingClientRect();
+                hint.style.transform = `translate(${penRig.position.x === 0 ? 0 : (tmpV.copy(penRig.position).project(camera).x + 1) / 2 * innerWidth}px, ${r.bottom + 24}px) translate(-50%, 0)`;
+                hint.classList.add('show');
+            } else hint.classList.remove('show');
+        }
+
         /* ---------- loop (sleeps when nothing is on screen) ---------- */
         const clock = new THREE.Clock();
         let running = true, frames = 0, acc = 0, quality = 1;
         document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { clock.getDelta(); requestAnimationFrame(tick); } });
         function frame(dt) {
             const t = clock.elapsedTime;
-            placePen(t); placePhone(t);
+            placePen(t); placePhone(t); updateFocus(dt);
+            phoneRig.visible = phoneRig.visible && focus.t === 0;
             if (penRig.visible || phoneRig.visible || canvas.dataset.dirty) { renderer.render(scene, camera); canvas.dataset.dirty = (penRig.visible || phoneRig.visible) ? '1' : ''; }
         }
         function tick() {
             if (!running) return;
+            if (reduceMotion && !focus.open && focus.t === 0) { frame(0); return; }
             const dt = Math.min(clock.getDelta(), 0.05);
             intro = Math.min(1, intro + dt * 0.9);
             const k = 1 - Math.pow(0.0005, dt);   // fast, frame-rate independent follow
